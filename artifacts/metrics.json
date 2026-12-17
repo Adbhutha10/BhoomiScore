@@ -1,0 +1,9 @@
+{
+  "n_samples": 5000,
+  "default_rate": 0.0868,
+  "baseline_logistic_roc_auc": 0.8056,
+  "lightgbm_roc_auc": 0.8008,
+  "lightgbm_pr_auc": 0.4348,
+  "lightgbm_brier_score": 0.064,
+  "feature_count": 24
+}

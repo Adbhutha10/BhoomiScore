@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BhoomiScore — Agri-Finance Underwriting &amp; Intelligence</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container"></div>
+
+  <div class="app-shell">
+    <!-- Persistent Left Sidebar Navigation (Desktop) -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">BhoomiScore</div>
+          <div class="brand-tag">Agri-Finance Intelligence</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Workspace</div>
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="overview">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Portfolio Overview</span>
+        </button>
+        <button class="nav-item" data-view="intake">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <span>New Farmer Intake</span>
+        </button>
+        <button class="nav-item" data-view="queue">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1"/><circle cx="3" cy="12" r="1"/><circle cx="3" cy="18" r="1"/></svg>
+          <span>Underwriter Queue</span>
+          <span class="nav-badge" id="nav-queue-count">0</span>
+        </button>
+      </nav>
+
+      <div class="nav-section-label">Active Case &amp; AI</div>
+      <nav class="nav-menu">
+        <button class="nav-item" data-view="dossier">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Credit Dossier</span>
+        </button>
+        <button class="nav-item" data-view="copilot">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>AgriCredit Co-Pilot</span>
+        </button>
+      </nav>
+
+      <div class="nav-section-label">Governance</div>
+      <nav class="nav-menu">
+        <button class="nav-item" data-view="analytics">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Model &amp; Fairness</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="active-case-mini" id="sidebar-active-case" onclick="navigateTo('dossier')">
+          <span class="mini-label">Active Applicant</span>
+          <strong id="sidebar-farmer-name">None selected</strong>
+          <span class="mini-sub" id="sidebar-farmer-score">Select from Queue</span>
+        </div>
+        <a href="/docs" target="_blank" class="sidebar-link">OpenAPI / Swagger Docs ↗</a>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="breadcrumb" id="topbar-breadcrumb">Workspace / Portfolio Overview</div>
+          <h1 class="page-title" id="topbar-title">Portfolio Overview</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="pill pill-success" id="llm-status-badge"><span class="status-dot"></span>Agent LLM: Checking...</span>
+          <span class="pill pill-info hide-mobile" id="model-auc-badge">LightGBM ROC-AUC: --</span>
+          <button class="btn btn-primary btn-sm" onclick="navigateTo('intake')">+ Evaluate Farmer</button>
+        </div>
+      </header>
+
+      <div class="view-container">
+        <!-- VIEW 1: PORTFOLIO OVERVIEW -->
+        <section id="view-overview" class="view active">
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-accent-teal">
+              <span class="kpi-label">Evaluated Farmers</span>
+              <strong class="kpi-value tabular-nums" id="kpi-total">0</strong>
+              <span class="kpi-foot">Thin-file rural dossiers</span>
+            </div>
+            <div class="kpi-card kpi-accent-blue">
+              <span class="kpi-label">Portfolio Avg Score</span>
+              <strong class="kpi-value tabular-nums" id="kpi-avg-score">--</strong>
+              <span class="kpi-foot">300–900 Alternative Scale</span>
+            </div>
+            <div class="kpi-card kpi-accent-green">
+              <span class="kpi-label">Auto-Approved</span>
+              <strong class="kpi-value text-success tabular-nums" id="kpi-approved">0</strong>
+              <span class="kpi-foot">Instant STP credit sanction</span>
+            </div>
+            <div class="kpi-card kpi-accent-red">
+              <span class="kpi-label">High Fraud Alerts</span>
+              <strong class="kpi-value text-danger tabular-nums" id="kpi-flagged">0</strong>
+              <span class="kpi-foot">Escalated to Manual Review</span>
+            </div>
+          </div>
+
+          <div class="grid-overview mt-lg">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Portfolio Decision Mix</h3>
+                  <p class="card-sub">Distribution across automated policy gates</p>
+                </div>
+              </div>
+              <div class="donut-layout">
+                <div id="overview-donut-wrap" class="donut-wrap"></div>
+                <div id="overview-decision-bars" class="bar-list"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Quick Workflows</h3>
+                  <p class="card-sub">Launch any stage of the agentic underwriting pipeline</p>
+                </div>
+              </div>
+              <div class="action-tiles">
+                <div class="action-tile" onclick="navigateTo('intake')">
+                  <div class="tile-badge">01</div>
+                  <div>
+                    <strong>New Farmer Intake &amp; Document Upload</strong>
+                    <p>Upload mandi receipts/notes or paste field notes for Groq AI extraction.</p>
+                  </div>
+                </div>
+                <div class="action-tile" onclick="navigateTo('queue')">
+                  <div class="tile-badge">02</div>
+                  <div>
+                    <strong>Review &amp; Export Underwriter Queue</strong>
+                    <p>Filter, re-evaluate, export CSV, and record bank officer approvals.</p>
+                  </div>
+                </div>
+                <div class="action-tile" onclick="navigateTo('copilot')">
+                  <div class="tile-badge">03</div>
+                  <div>
+                    <strong>Interactive What-If &amp; Co-Pilot Studio</strong>
+                    <p>Drag live risk sliders or chat with the Groq tool-calling Co-Pilot.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-lg">
+            <div class="card-head">
+              <div>
+                <h3>Recent Underwriting Dossiers</h3>
+                <p class="card-sub">Select a borrower to inspect TreeSHAP explanations, fraud checks, and agent trace</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="navigateTo('queue')">Open Full Queue →</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Farmer &amp; ID</th>
+                    <th>Region &amp; Crop</th>
+                    <th>Score</th>
+                    <th>Policy Decision</th>
+                    <th>Fraud Risk</th>
+                    <th>Safe Credit Limit</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-recent-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: NEW FARMER INTAKE -->
+        <section id="view-intake" class="view">
+          <div class="intake-layout">
+            <div class="card extractor-card">
+              <div class="card-head">
+                <div>
+                  <h3>GenAI Document Upload &amp; Field-Note Extractor</h3>
+                  <p class="card-sub">Upload a mandi receipt / field note (.txt, .csv, .json, .pdf) or paste text below</p>
+                </div>
+                <div class="preset-group">
+                  <button type="button" class="chip-btn" onclick="loadPreset('strong')">Strong Farmer</button>
+                  <button type="button" class="chip-btn" onclick="loadPreset('moderate')">Rain-fed Farmer</button>
+                  <button type="button" class="chip-btn" onclick="loadPreset('fraud')">Suspicious Case</button>
+                </div>
+              </div>
+
+              <div class="upload-dropzone" id="upload-dropzone">
+                <input type="file" id="doc-upload-input" accept=".txt,.csv,.json,.pdf,.md" hidden />
+                <div class="upload-inner">
+                  <div>
+                    <strong>Upload Receipt or Field Document</strong>
+                    <span class="hint-text">Supports .txt, .csv, .json, .pdf — automatically parsed by AI</span>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('doc-upload-input').click()">Choose File</button>
+                </div>
+              </div>
+
+              <textarea id="raw-notes" rows="3" class="mt-md" placeholder="Or paste field notes / transcript (e.g., 'Farmer: Sita Verma, 4.2 acres cotton in Vidarbha, PM-KISAN verified, 6 DBT installments, turnover 2.6 lakh, needs loan 1.1 lakh')..."></textarea>
+              <div class="inline-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-parse-notes">✦ Extract Signals with AI</button>
+                <span class="hint-text" id="parse-status"></span>
+              </div>
+            </div>
+
+            <div class="intake-main-grid mt-lg">
+              <form id="evaluate-form" class="card form-card">
+                <div class="form-section-title"><span class="step-pill">01</span> Identity, Social Security &amp; Regional Context</div>
+                <div class="form-grid-3">
+                  <label>Farmer Name <input type="text" id="farmer_name" value="Ramesh Patel" required /></label>
+                  <label>Social Security / PM-KISAN ID <input type="text" id="social_security_id_masked" value="PMK-MP-4821" required /></label>
+                  <label>Gov ID / PM-KISAN Status
+                    <select id="gov_id_verified">
+                      <option value="true" selected>Verified</option>
+                      <option value="false">Unverified</option>
+                    </select>
+                  </label>
+                  <label>Region <select id="region"></select></label>
+                  <label>Primary Crop <select id="primary_crop"></select></label>
+                  <label>Irrigation Type <select id="irrigation_type"></select></label>
+                </div>
+
+                <div class="form-section-title"><span class="step-pill">02</span> Agricultural Production &amp; Turnover Signals</div>
+                <div class="form-grid-3">
+                  <label>Land Size (Acres) <input type="number" step="0.1" min="0.2" id="land_acres" value="3.5" required /></label>
+                  <label>Crops / Year <input type="number" min="1" max="3" id="crops_per_year" value="2" required /></label>
+                  <label>Annual Turnover (INR) <input type="number" step="1000" min="0" id="annual_farming_turnover_inr" value="240000" required /></label>
+                  <label>Livestock &amp; Assets (INR) <input type="number" step="1000" min="0" id="livestock_asset_value_inr" value="65000" required /></label>
+                  <label>Digital Mandi Receipts <input type="number" min="0" max="60" id="mandi_digital_receipts_count" value="6" required /></label>
+                  <label>Crop Insurance (PMFBY)
+                    <select id="has_crop_insurance">
+                      <option value="true" selected>Enrolled</option>
+                      <option value="false">Not Enrolled</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="form-section-title"><span class="step-pill">03</span> Behavioral Financial Signals &amp; Loan Request</div>
+                <div class="form-grid-3">
+                  <label>DBT Installments (24m) <input type="number" min="0" max="12" id="dbt_installments_received" value="5" required /></label>
+                  <label>Monthly UPI Transactions <input type="number" min="0" max="300" id="upi_monthly_txns" value="18" required /></label>
+                  <label>Utility On-Time Ratio (0–1) <input type="number" step="0.01" min="0" max="1" id="utility_bill_ontime_ratio" value="0.88" required /></label>
+                  <label>SHG / Coop Repayment (0–1) <input type="number" step="0.01" min="0" max="1" id="shg_coop_repayment_score" value="0.85" required /></label>
+                  <label>Existing Informal Debt (INR) <input type="number" step="1000" min="0" id="existing_informal_debt_inr" value="25000" required /></label>
+                  <label>Requested Loan (INR) <input type="number" step="1000" min="5000" id="requested_loan_inr" value="120000" required /></label>
+                </div>
+
+                <div class="form-footer">
+                  <button type="submit" class="btn btn-primary btn-lg" id="btn-evaluate">Run 6-Step Agentic Underwriting →</button>
+                </div>
+              </form>
+
+              <aside class="card benchmark-aside sticky-aside">
+                <h3>Live Regional Benchmark</h3>
+                <p class="card-sub">Real-time sanity &amp; climate preview before scoring.</p>
+                <div id="intake-benchmark-preview" class="benchmark-box"></div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: UNDERWRITER QUEUE -->
+        <section id="view-queue" class="view">
+          <div class="card">
+            <div class="queue-toolbar">
+              <div class="filter-pills" id="queue-filters">
+                <button class="chip-btn active" data-filter="all">All</button>
+                <button class="chip-btn" data-filter="Auto-Approve">Auto-Approve</button>
+                <button class="chip-btn" data-filter="Approve with Conditions">Conditional</button>
+                <button class="chip-btn" data-filter="Manual Review">Manual Review</button>
+                <button class="chip-btn" data-filter="fraud-high">High Fraud</button>
+                <button class="chip-btn" data-filter="pending-officer">Pending Officer</button>
+              </div>
+              <div class="queue-actions-right">
+                <input type="search" id="queue-search" class="search-input" placeholder="Search farmer, ID, region..." />
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">↓ Export CSV</button>
+              </div>
+            </div>
+
+            <div class="table-wrap mt-md">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Applicant</th>
+                    <th>Region &amp; Crop</th>
+                    <th>Requested</th>
+                    <th>Score</th>
+                    <th>Policy Decision</th>
+                    <th>Fraud Risk</th>
+                    <th>Officer Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="queue-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar" id="queue-pagination">
+              <span class="hint-text" id="queue-page-info">Showing 0 applications</span>
+              <div class="preset-group">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-prev-page">← Prev</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-next-page">Next →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: CREDIT DOSSIER & AGENT TRACE -->
+        <section id="view-dossier" class="view">
+          <div id="dossier-empty" class="card empty-card">
+            <h3>No Applicant Selected</h3>
+            <p>Pick an evaluated farmer from the Underwriter Queue or submit a new intake form.</p>
+            <button class="btn btn-primary" onclick="navigateTo('queue')">Go to Underwriter Queue</button>
+          </div>
+
+          <div id="dossier-content" class="hidden">
+            <div class="dossier-toolbar">
+              <button class="btn btn-secondary btn-sm" onclick="navigateTo('queue')">← Back to Queue</button>
+              <div class="preset-group">
+                <button class="btn btn-secondary btn-sm" id="btn-edit-reevaluate">✎ Edit &amp; Re-Evaluate</button>
+                <button class="btn btn-primary btn-sm" onclick="navigateTo('copilot')">Open in AgriCredit Co-Pilot ✦</button>
+              </div>
+            </div>
+
+            <div class="card dossier-hero mt-md">
+              <div class="score-gauge-wrap">
+                <svg viewBox="0 0 180 105" class="score-gauge">
+                  <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round" />
+                  <path id="gauge-arc" d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220" />
+                </svg>
+                <div class="gauge-center">
+                  <span class="gauge-score tabular-nums" id="res-score">--</span>
+                  <span class="gauge-sub">out of 900</span>
+                </div>
+              </div>
+
+              <div class="hero-meta">
+                <div class="hero-title-row">
+                  <div>
+                    <span class="app-id" id="res-id">KC-0000</span>
+                    <h2 id="res-name">--</h2>
+                    <p class="card-sub" id="res-location">--</p>
+                  </div>
+                  <div class="badges-col">
+                    <span class="pill" id="res-decision-pill">--</span>
+                    <span class="pill" id="res-fraud-pill">Fraud: --</span>
+                  </div>
+                </div>
+
+                <div class="hero-metrics-grid">
+                  <div><span class="meta-label">Default Prob. (PD)</span><strong class="tabular-nums" id="res-pd">--</strong></div>
+                  <div><span class="meta-label">Risk Tier</span><strong id="res-tier">--</strong></div>
+                  <div><span class="meta-label">Requested Loan</span><strong class="tabular-nums" id="res-req">--</strong></div>
+                  <div><span class="meta-label">Safe Credit Limit</span><strong class="text-primary tabular-nums" id="res-limit">--</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="subtabs-bar mt-lg">
+              <button class="tab-btn active" data-dossier-tab="explain">Explainability &amp; Fraud</button>
+              <button class="tab-btn" data-dossier-tab="genai">GenAI Memo &amp; Products</button>
+              <button class="tab-btn" data-dossier-tab="trace">Agent Execution Trace (6 Steps)</button>
+            </div>
+
+            <div id="dossier-tab-explain" class="dossier-pane active">
+              <div class="grid-2">
+                <div class="card">
+                  <h3>TreeSHAP Feature Drivers</h3>
+                  <p class="card-sub">Exact LightGBM attributions explaining positive strengths vs. risk pressures.</p>
+                  <div id="shap-list" class="shap-list mt-md"></div>
+                </div>
+
+                <div class="card">
+                  <h3>Automated Fraud &amp; Anomaly Screening</h3>
+                  <div id="fraud-box"></div>
+
+                  <div class="divider-line"></div>
+
+                  <h3>Human-in-the-Loop Bank Officer Decision</h3>
+                  <form id="officer-form" class="officer-form">
+                    <div class="officer-row">
+                      <select id="officer-decision">
+                        <option value="Approved">Approved</option>
+                        <option value="Conditional Approval">Conditional Approval</option>
+                        <option value="Rejected">Rejected</option>
+                      </select>
+                      <input type="number" id="officer-amount" step="1000" min="0" placeholder="Approved INR" />
+                    </div>
+                    <input type="text" id="officer-notes" placeholder="Underwriter audit notes..." />
+                    <button type="submit" class="btn btn-primary btn-sm">Record Officer Decision</button>
+                    <span class="hint-text" id="officer-status"></span>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div id="dossier-tab-genai" class="dossier-pane">
+              <div class="grid-2">
+                <div class="card">
+                  <h3>Bank Underwriting Credit Memo</h3>
+                  <div id="res-memo" class="memo-box"></div>
+                  <h3 class="mt-lg">Farmer-Facing Advisory</h3>
+                  <div id="res-advisory" class="advisory-box"></div>
+                </div>
+                <div class="card">
+                  <h3>Actionable Credit-Health Roadmap</h3>
+                  <p class="card-sub">Concrete steps the farmer can take to improve eligibility and lower rates.</p>
+                  <ul id="res-actions" class="action-list"></ul>
+                </div>
+              </div>
+              <div class="card mt-lg">
+                <h3>Personalized Banking &amp; Insurance Recommendations</h3>
+                <div id="res-products" class="products-grid"></div>
+              </div>
+            </div>
+
+            <div id="dossier-tab-trace" class="dossier-pane">
+              <div class="card">
+                <h3>Underwriting Orchestrator Agent — Tool Execution Trace</h3>
+                <p class="card-sub">Auditable timeline of verification, climate lookup, fraud screening, ML scoring, and GenAI synthesis.</p>
+                <div id="trace-timeline" class="trace-timeline"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: AGRICREDIT CO-PILOT & WHAT-IF SANDBOX -->
+        <section id="view-copilot" class="view">
+          <div class="copilot-studio">
+            <aside class="card copilot-sidebar">
+              <h3>Interactive What-If Sandbox</h3>
+              <p class="card-sub">Adjust parameters to simulate LightGBM credit score &amp; safe limit live.</p>
+
+              <label class="mt-md">
+                Active Dossier
+                <select id="copilot-app-select"></select>
+              </label>
+
+              <div id="sim-live-banner" class="sim-live-banner mt-md">
+                <div>
+                  <span class="mini-label">Original → Simulated</span>
+                  <strong class="tabular-nums" id="sim-score-display">-- → --</strong>
+                </div>
+                <div class="text-right">
+                  <span class="mini-label">Safe Limit</span>
+                  <strong class="tabular-nums text-primary" id="sim-limit-display">--</strong>
+                </div>
+              </div>
+
+              <div class="sandbox-controls mt-md">
+                <label class="toggle-row">
+                  <input type="checkbox" id="sim-insurance" />
+                  <span>PMFBY Crop Insurance Enrolled</span>
+                </label>
+                <label class="toggle-row">
+                  <input type="checkbox" id="sim-gov-id" />
+                  <span>PM-KISAN / Gov ID Verified</span>
+                </label>
+                <label>
+                  Irrigation Type
+                  <select id="sim-irrigation"></select>
+                </label>
+                <label>
+                  <span class="slider-head"><span>Monthly UPI Txns</span><strong id="sim-upi-val">0</strong></span>
+                  <input type="range" id="sim-upi" min="0" max="100" step="1" />
+                </label>
+                <label>
+                  <span class="slider-head"><span>Digital Mandi Receipts</span><strong id="sim-mandi-val">0</strong></span>
+                  <input type="range" id="sim-mandi" min="0" max="30" step="1" />
+                </label>
+                <label>
+                  <span class="slider-head"><span>Informal Debt (INR)</span><strong id="sim-debt-val">0</strong></span>
+                  <input type="range" id="sim-debt" min="0" max="300000" step="5000" />
+                </label>
+                <label>
+                  <span class="slider-head"><span>Requested Loan (INR)</span><strong id="sim-loan-val">0</strong></span>
+                  <input type="range" id="sim-loan" min="10000" max="600000" step="5000" />
+                </label>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-sandbox">Reset to Original</button>
+              </div>
+            </aside>
+
+            <div class="card copilot-chat-panel">
+              <div class="card-head">
+                <div>
+                  <h3>AgriCredit Co-Pilot Agent</h3>
+                  <p class="card-sub">Groq tool-using conversational underwriter with live LightGBM What-If simulation</p>
+                </div>
+                <span class="pill pill-info">Live ML Tools Connected</span>
+              </div>
+              <div class="preset-group mb-sm">
+                <button type="button" class="chip-btn" onclick="sendQuickPrompt('Why did they get this score?')">Why this score?</button>
+                <button type="button" class="chip-btn" onclick="sendQuickPrompt('Check fraud flags')">Check fraud flags</button>
+                <button type="button" class="chip-btn" onclick="sendQuickPrompt('What if they add crop insurance and drip irrigation?')">Simulate +Insurance &amp; Drip</button>
+                <button type="button" class="chip-btn" onclick="sendQuickPrompt('What products fit best?')">Recommended products</button>
+              </div>
+              <div id="copilot-messages" class="copilot-messages"></div>
+              <form id="copilot-form" class="copilot-input-row">
+                <input type="text" id="copilot-input" placeholder="Ask about risk drivers, fraud checks, or simulate changes..." required />
+                <button type="submit" class="btn btn-primary" id="copilot-send-btn">Send</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: MODEL GOVERNANCE, FAIRNESS & BENCHMARKS -->
+        <section id="view-analytics" class="view">
+          <div class="grid-2">
+            <div class="card">
+              <h3>Credit Risk Model Card &amp; Validation</h3>
+              <p class="card-sub">Calibrated LightGBM + IsolationForest trained on 24 alternative features.</p>
+              <div id="model-metrics-grid" class="metrics-kv-grid mt-md"></div>
+            </div>
+
+            <div class="card">
+              <h3>Fairness &amp; Parity Audit (By Farm Size)</h3>
+              <p class="card-sub">Monitors whether smallholders (&lt; 2.5 ac) receive equitable scores &amp; approvals.</p>
+              <div id="fairness-segments-list" class="fairness-list mt-md"></div>
+            </div>
+          </div>
+
+          <div class="card mt-lg">
+            <h3>Regional Portfolio Performance &amp; Agri-Climate Benchmarks</h3>
+            <p class="card-sub">Combines live regional approval rates with seasonal rainfall deviation &amp; yield ceilings.</p>
+            <div class="table-wrap mt-md">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Region</th>
+                    <th>Rainfall Dev.</th>
+                    <th>Climate Risk</th>
+                    <th>Mandi Access</th>
+                    <th>Avg Yield / Acre</th>
+                    <th>Evaluated Cases</th>
+                    <th>Avg Score</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmarks-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile / Tablet Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button class="mnav-item active" data-view="overview"><span>Overview</span></button>
+    <button class="mnav-item" data-view="intake"><span>Intake</span></button>
+    <button class="mnav-item" data-view="queue"><span>Queue</span></button>
+    <button class="mnav-item" data-view="dossier"><span>Dossier</span></button>
+    <button class="mnav-item" data-view="copilot"><span>Co-Pilot</span></button>
+    <button class="mnav-item" data-view="analytics"><span>Fairness</span></button>
+  </nav>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
